@@ -10,13 +10,22 @@ Gleam backend (Erlang target) + SolidJS/TypeScript frontend, connected by a Skir
 
 ## Standards
 
-The standards this repo is held to are a git submodule at `docs/standards/`. Read the file before the work it names. If the folder is empty, run `git submodule update --init`.
+The standards this repo is held to are a git submodule at `docs/standards/`. If the folder is empty, run `git submodule update --init`.
 
-- `docs/standards/architecture.md` — designing or reviewing module structure, domain types, boundaries, or error handling.
+- **A task usually falls under several standards. Read every one whose work it includes before starting.**
+- **Where the repo falls short of a standard and has not declared that as deliberate, what a change adds follows the standard as far as it can on its own.** Where that would take structure the repo lacks, or moving existing code, follow the repo and name the gap in the answer. Don't widen the task to close it.
+
+Each standard, with the work it is read before:
+
+- `docs/standards/architecture.md` — designing, changing, or reviewing module structure, domain types, boundaries, or error handling.
+- `docs/standards/code-style.md` — writing or reviewing any code.
+- `docs/standards/language-choice.md` — starting a new script or tool, or adding a language.
 - `docs/standards/testing.md` — writing, placing, or reviewing tests, or verifying by hand that a change works.
-- `docs/standards/repo-setup.md` — creating a repository or changing its tooling: task runner, hooks, CI, devcontainer, dependency updates, releases.
-- `docs/standards/server-backend.md` — designing or reviewing a server backend: its contexts, use cases, API contract, database schema, or migrations.
-- `docs/standards/documentation.md` — deciding where knowledge gets written down, or writing or reviewing a README, CONTRIBUTING.md, AGENTS.md, decision record, or developer doc.
+- `docs/standards/commit-messages.md` — writing a commit message.
+- `docs/standards/repo-setup.md` — changing the repo's tooling: task runner, hooks, CI, devcontainer, dependency updates, releases, security settings.
+- `docs/standards/documentation.md` — deciding where knowledge gets written down, or writing or reviewing a README, CONTRIBUTING.md, AGENTS.md, changelog entry, decision record, or developer doc.
+- `docs/standards/github.md` — filing, refining, labelling, or closing an issue, grooming the backlog, or scoping a milestone.
+- `docs/standards/server-backend.md` — designing, changing, or reviewing the backend: its contexts, use cases, API contract, database schema, or migrations.
 
 ## Code Shape
 
