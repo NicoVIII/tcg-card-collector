@@ -101,7 +101,9 @@ Core terms:
   or bulk. Membership is intent — what the location should hold — not fact: it isn't pruned when
   the collection shrinks (Shortfall is), and it doesn't say the copies were physically put there
   (PlacedCard does). Adding beyond what's free (owned minus every managed location's claims) is
-  rejected. Names are unique among managed locations only. Does not own deck-building concerns:
+  rejected; the Decks page can add copies as new cards, which logs them in the collection first so
+  they are free ([ADR 0026](../decisions/0026-deck-additions-say-whether-copies-are-new.md)). Names
+  are unique among managed locations only. Does not own deck-building concerns:
   no construction help, legality, sideboards, or decklist import (the vision's Deck building
   non-goal).
 - Deck: the only ManagedLocationKind so far — a deck box. It has no sort keys; its cards list in

@@ -51,11 +51,13 @@ export function useDeleteManagedLocationMutation() {
 }
 
 export function useAddToManagedLocationMutation() {
-  const onSuccess = useInvalidateAfterChange();
+  const onSettled = useInvalidateAfterChange();
   return createMutation(() => ({
     mutationFn: (change: { id: string; copies: ManagedCopy[] }) =>
       addToManagedLocation(change.id, change.copies),
-    onSuccess,
+    // Also after a failure: the answer may have been lost after the write, and
+    // the deck shown must say whether a retry is needed (ADR 0026).
+    onSettled,
   }));
 }
 

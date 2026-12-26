@@ -1,4 +1,4 @@
-import { createQuery } from "@tanstack/solid-query";
+import { createQuery, useQueryClient } from "@tanstack/solid-query";
 import { cardBatcher } from "./batcher";
 import {
   type CatalogCard,
@@ -28,12 +28,27 @@ export function useCatalogRefreshStatusQuery(refetchIntervalMs?: () => number | 
   }));
 }
 
+async function findCard(key: CatalogCardKey): Promise<CatalogCard | null> {
+  const result = await cardBatcher.fetch(key);
+  return result ?? null;
+}
+
 export function useCardQuery(key: () => CatalogCardKey) {
   return createQuery(() => ({
     queryKey: queryKeys.card(key().set_code, key().collector_number),
-    queryFn: async (): Promise<CatalogCard | null> => {
-      const result = await cardBatcher.fetch(key());
-      return result ?? null;
-    },
+    queryFn: () => findCard(key()),
   }));
+}
+
+// A fresh read for a check made at the moment of acting, the same posture as
+// useFetchOwnedCopies: a cached miss may predate a catalog refresh.
+export function useFetchCard() {
+  const queryClient = useQueryClient();
+
+  return (key: CatalogCardKey) =>
+    queryClient.fetchQuery({
+      queryKey: queryKeys.card(key.set_code, key.collector_number),
+      queryFn: () => findCard(key),
+      staleTime: 0,
+    });
 }

@@ -1,9 +1,10 @@
 import { For, Show, createMemo, createSignal, untrack } from "solid-js";
 import { A } from "@solidjs/router";
 import { ConfirmButton } from "../components/confirm_button";
-import { useCardQuery } from "../data/card_catalog/query";
+import { useCardQuery, useFetchCard } from "../data/card_catalog/query";
 import { CopyEntryForm, type RawCopyEntry } from "../components/copy_entry_form";
 import { useFetchOwnedCopies } from "../data/collection/query";
+import { useAddCardsMutation } from "../data/collection_add/mutation";
 import { mapError } from "../data/http/error";
 import { useInventoryProjectionQuery } from "../data/inventory_planning/query";
 import type { InventoryProjection } from "../data/inventory_planning/request";
@@ -14,19 +15,21 @@ import {
   useRemoveFromManagedLocationMutation,
   useRenameManagedLocationMutation,
 } from "../data/managed_location/mutation";
-import { useManagedLocationsQuery } from "../data/managed_location/query";
+import { useFetchManagedLocations, useManagedLocationsQuery } from "../data/managed_location/query";
 import type { ManagedLocation } from "../data/managed_location/request";
 import { randomUUID } from "../lib/uuid";
 import { createMutationError } from "../lib/mutation_error";
+import { type AdditionMode, describeOutcome, modeAfter, runAddition } from "./deck_addition";
 import {
   type DeckRow,
   additionProblem,
   deckRowKey,
   deckRows,
   deckSummary,
+  newCopyProblem,
   toManagedCopy,
 } from "./deck_editing";
-import { normalizeEntry } from "./remove_cards_staging";
+import { type EntryInput, normalizeEntry } from "./remove_cards_staging";
 
 // A management screen (ux-design): editing a deck list is desk work and the
 // app's state is the truth (ADR 0022: membership is intent), so every change
@@ -153,16 +156,80 @@ function DeckCardRow(props: {
   );
 }
 
-// Checks the addition against what's free before sending, so the usual
-// outcome of a too-big request is a message naming the numbers rather than
-// a server rejection.
-function AddToDeckForm(props: { deck: ManagedLocation; decks: ManagedLocation[] }) {
-  const error = createMutationError();
-  const mutation = useAddToManagedLocationMutation();
+// The two calls a submit may need, each rejecting on any failure.
+function useAdditionCalls(deckId: () => string) {
+  const collectionMutation = useAddCardsMutation();
+  const deckMutation = useAddToManagedLocationMutation();
+  return {
+    addToCollection: async (entry: EntryInput) => {
+      const response = await collectionMutation.mutateAsync({ rows: [entry] });
+      if (!response.added) {
+        throw new Error("the server rejected the card");
+      }
+    },
+    addToDeck: async (entry: EntryInput) => {
+      await deckMutation.mutateAsync({ id: deckId(), copies: [toManagedCopy(entry)] });
+    },
+  };
+}
+
+// Why this entry can't be added, or null, judged on fresh data so the usual
+// outcome of a bad request is a message rather than a half-finished add.
+function useAdditionCheck() {
   const fetchOwnedCopies = useFetchOwnedCopies();
+  const fetchManagedLocations = useFetchManagedLocations();
+  const fetchCard = useFetchCard();
+  return async (mode: AdditionMode, entry: EntryInput): Promise<string | null> => {
+    const [owned, decks] = await Promise.all([
+      fetchOwnedCopies(entry.setCode, entry.collectorNumber),
+      fetchManagedLocations(),
+    ]);
+    if (mode === "owned") {
+      return additionProblem(entry, owned, decks);
+    }
+    const card = await fetchCard({
+      set_code: entry.setCode,
+      collector_number: entry.collectorNumber,
+    });
+    return newCopyProblem(entry, card !== null, owned, decks);
+  };
+}
+
+function AddToDeckForm(props: { deck: ManagedLocation }) {
+  // Not in the URL like other view state: a reload must land on "owned",
+  // where a wrong guess is refused instead of inventing copies (ADR 0026).
+  const [mode, setMode] = createSignal<AdditionMode>("owned");
+  const [note, setNote] = createSignal<string | null>(null);
+  const [running, setRunning] = createSignal(false);
+  const error = createMutationError();
+  const calls = useAdditionCalls(() => props.deck.id);
+  const findProblem = useAdditionCheck();
+
+  const add = async (entry: EntryInput): Promise<boolean> => {
+    const submittedMode = mode();
+    const problem = await findProblem(submittedMode, entry);
+    if (problem !== null) {
+      error.report(new Error(problem));
+      return false;
+    }
+    const outcome = await runAddition(submittedMode, entry, calls);
+    setMode(modeAfter(submittedMode, outcome));
+    const message = describeOutcome(entry, outcome);
+    if (outcome.kind !== "added") {
+      error.report(new Error(message));
+      return false;
+    }
+    setNote(message);
+    return true;
+  };
 
   const submit = async (raw: RawCopyEntry): Promise<boolean> => {
+    // A second Enter while the first add runs would log new copies twice.
+    if (running()) {
+      return false;
+    }
     error.clear();
+    setNote(null);
     const entry = normalizeEntry(raw);
     if (entry === null) {
       error.report(
@@ -170,36 +237,46 @@ function AddToDeckForm(props: { deck: ManagedLocation; decks: ManagedLocation[] 
       );
       return false;
     }
+    setRunning(true);
     try {
-      const owned = await fetchOwnedCopies(entry.setCode, entry.collectorNumber);
-      const problem = additionProblem(entry, owned, props.decks);
-      if (problem !== null) {
-        error.report(new Error(problem));
-        return false;
-      }
-      await mutation.mutateAsync({ id: props.deck.id, copies: [toManagedCopy(entry)] });
-      return true;
+      return await add(entry);
     } catch (caught) {
       error.report(caught);
       return false;
+    } finally {
+      setRunning(false);
     }
   };
 
   return (
     <>
+      <div class="form-row">
+        <label>
+          Adding
+          <select
+            value={mode()}
+            disabled={running()}
+            onChange={(event) => setMode(event.currentTarget.value as AdditionMode)}
+          >
+            <option value="owned">Cards I own</option>
+            <option value="new">New cards</option>
+          </select>
+        </label>
+      </div>
       <CopyEntryForm submitLabel="Add to deck" onSubmit={submit} />
       <Show when={error.messageFor() !== null}>
         <p role="alert">{error.messageFor()}</p>
+      </Show>
+      <Show when={note() !== null}>
+        <p class="success" role="status">
+          {note()}
+        </p>
       </Show>
     </>
   );
 }
 
-function DeckPanel(props: {
-  deck: ManagedLocation;
-  decks: ManagedLocation[];
-  projection: InventoryProjection | undefined;
-}) {
+function DeckPanel(props: { deck: ManagedLocation; projection: InventoryProjection | undefined }) {
   const [renaming, setRenaming] = createSignal(false);
   const error = createMutationError();
   const removeMutation = useRemoveFromManagedLocationMutation();
@@ -259,7 +336,7 @@ function DeckPanel(props: {
           </For>
         </ul>
       </Show>
-      <AddToDeckForm deck={props.deck} decks={props.decks} />
+      <AddToDeckForm deck={props.deck} />
     </section>
   );
 }
@@ -280,7 +357,8 @@ export function DecksPage() {
       <p class="hint">
         A deck keeps its cards out of your binders: they're taken before any location rule runs, so
         they never appear in a binder or bulk. A deck only names which copies it holds — no
-        deck-building help. Once a deck lists its cards, file them into the deck box on{" "}
+        deck-building help. Add cards you haven't logged yet as "New cards" and they join your
+        collection too. Once a deck lists its cards, file them into the deck box on{" "}
         <A href="/placement">Place cards</A>. Deleting a deck sends its cards back to wherever your
         rules put them.
       </p>
@@ -297,9 +375,7 @@ export function DecksPage() {
       <For each={deckIds()}>
         {(id) => (
           <Show when={deckById(id)}>
-            {(deck) => (
-              <DeckPanel deck={deck()} decks={decks()} projection={projectionQuery.data} />
-            )}
+            {(deck) => <DeckPanel deck={deck()} projection={projectionQuery.data} />}
           </Show>
         )}
       </For>

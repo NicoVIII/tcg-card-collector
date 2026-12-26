@@ -1,13 +1,13 @@
 import type { CollectionCopy } from "../data/collection/request";
 import { locationKey, managedLocation } from "../data/inventory_planning/location_ref";
 import type { InventoryProjection, ProjectionCard } from "../data/inventory_planning/request";
-import { freeCopies } from "../data/managed_location/claims";
+import { claimedTotal, freeCopies } from "../data/managed_location/claims";
 import type { ManagedCopy, ManagedLocation } from "../data/managed_location/request";
 import type { EntryInput } from "./remove_cards_staging";
 
 // Derivations for the Decks page: a deck's rows joined with which members
-// the projection says are missing, and the check an addition must pass
-// before it's sent. Card names come from the catalog per row, not from the
+// the projection says are missing, and the checks an addition must pass
+// before anything is sent. Card names come from the catalog per row, not from the
 // projection — a projection refetch after every edit would otherwise leave
 // a just-added row nameless for a moment.
 
@@ -54,39 +54,8 @@ export function deckSummary(rows: DeckRow[]): string {
   return missing > 0 ? `${cards} card(s), ${missing} missing` : `${cards} card(s)`;
 }
 
-function ownedQuantity(owned: CollectionCopy[], entry: EntryInput): number {
-  return (
-    owned.find((copy) => copy.finish === entry.finish && copy.language === entry.language)
-      ?.quantity ?? 0
-  );
-}
-
-// The server rejects the same thing (ADR 0021); checking first turns a stale
-// 400 into a message naming the numbers before anything is sent.
-export function additionProblem(
-  entry: EntryInput,
-  owned: CollectionCopy[],
-  decks: ManagedLocation[],
-): string | null {
-  const copy = {
-    set_code: entry.setCode,
-    collector_number: entry.collectorNumber,
-    finish: entry.finish,
-    language: entry.language,
-  };
-  const key = `${entry.setCode} ${entry.collectorNumber} (${entry.finish}·${entry.language})`;
-  const ownedQty = ownedQuantity(owned, entry);
-  if (ownedQty === 0) {
-    return `You don't own ${key}.`;
-  }
-  if (entry.quantity > ownedQty) {
-    return `You own only ${ownedQty} of ${key}.`;
-  }
-  const free = freeCopies(ownedQty, decks, copy);
-  if (entry.quantity > free) {
-    return `Only ${free} of your ${ownedQty} ${key} aren't already in a deck.`;
-  }
-  return null;
+export function entryKey(entry: EntryInput): string {
+  return `${entry.setCode} ${entry.collectorNumber} (${entry.finish}·${entry.language})`;
 }
 
 export function toManagedCopy(entry: EntryInput): ManagedCopy {
@@ -97,4 +66,58 @@ export function toManagedCopy(entry: EntryInput): ManagedCopy {
     language: entry.language,
     quantity: entry.quantity,
   };
+}
+
+function ownedQuantity(owned: CollectionCopy[], entry: EntryInput): number {
+  return (
+    owned.find((copy) => copy.finish === entry.finish && copy.language === entry.language)
+      ?.quantity ?? 0
+  );
+}
+
+const NEW_CARDS_HINT = 'If these are new copies, switch to "New cards".';
+
+// For cards already owned. The server rejects the same thing (ADR 0021);
+// checking first turns a stale 400 into a message naming the numbers before
+// anything is sent.
+export function additionProblem(
+  entry: EntryInput,
+  owned: CollectionCopy[],
+  decks: ManagedLocation[],
+): string | null {
+  const key = entryKey(entry);
+  const ownedQty = ownedQuantity(owned, entry);
+  if (ownedQty === 0) {
+    return `You don't own ${key}. ${NEW_CARDS_HINT}`;
+  }
+  if (entry.quantity > ownedQty) {
+    return `You own only ${ownedQty} of ${key}. ${NEW_CARDS_HINT}`;
+  }
+  const free = freeCopies(ownedQty, decks, toManagedCopy(entry));
+  if (entry.quantity > free) {
+    return `Only ${free} of your ${ownedQty} ${key} aren't already in a deck. ${NEW_CARDS_HINT}`;
+  }
+  return null;
+}
+
+// For new cards. Nothing on the server checks a printing against the catalog,
+// so a typo caught here is the only thing keeping it out of the collection.
+// Where decks already claim more than is owned, a new copy only closes that
+// gap and isn't free, so the server would refuse the deck half after the
+// collection had grown (ADR 0026).
+export function newCopyProblem(
+  entry: EntryInput,
+  inCatalog: boolean,
+  owned: CollectionCopy[],
+  decks: ManagedLocation[],
+): string | null {
+  const key = entryKey(entry);
+  if (!inCatalog) {
+    return `${key} isn't in the catalog, so nothing was added. Check the set code and number, or refresh the catalog if the set is new.`;
+  }
+  const missing = claimedTotal(decks, toManagedCopy(entry)) - ownedQuantity(owned, entry);
+  if (missing > 0) {
+    return `Your decks already list ${missing} more of ${key} than you own, so nothing was added. If this copy replaces a missing one, add it on the Collection page; otherwise correct the deck lists first.`;
+  }
+  return null;
 }

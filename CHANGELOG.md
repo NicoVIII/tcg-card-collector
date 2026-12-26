@@ -16,6 +16,12 @@ Each release section uses only the subheadings it needs:
 
 ## Unreleased
 
+### Added
+
+- Adding to a deck now has a "New cards" mode (#173): the copies join your collection and the deck
+  in one step, so a deck you just bought no longer has to be entered twice. "Cards I own", the
+  default, still takes only copies you already own.
+
 ### Changed
 
 - Set completion (#113) now has an official set size for most sets, including recent expansions

@@ -7,7 +7,9 @@ export function useAddCardsMutation() {
 
   return createMutation(() => ({
     mutationFn: (payload: AddCardsPayload) => postAddCards(payload),
-    onSuccess: async () => {
+    // Also after a failure: the answer may have been lost after the write, and
+    // whoever checks the collection then must not see a cached copy.
+    onSettled: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.collection() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.setCompletion() });
       // Adding cards changes the projection, not the placed ledger; placement

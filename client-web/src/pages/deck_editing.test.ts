@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { InventoryProjection, ProjectionCard } from "../data/inventory_planning/request";
 import type { ManagedLocation } from "../data/managed_location/request";
-import { additionProblem, deckRows, deckSummary } from "./deck_editing";
+import { additionProblem, deckRows, deckSummary, newCopyProblem } from "./deck_editing";
 
 const bolt = {
   set_code: "m11",
@@ -90,5 +90,33 @@ describe("additionProblem", () => {
     expect(additionProblem({ ...entry, quantity: 1, finish: "foil" }, [...owned], [])).toContain(
       "don't own",
     );
+  });
+});
+
+describe("newCopyProblem", () => {
+  const entry = {
+    setCode: "m11",
+    collectorNumber: "146",
+    finish: "nonfoil",
+    language: "en",
+    quantity: 1,
+  } as const;
+
+  it("allows a printing nobody owns yet", () => {
+    expect(newCopyProblem(entry, true, [], [])).toBeNull();
+  });
+
+  it("allows another copy when decks claim every owned one", () => {
+    const owned = [{ finish: "nonfoil", language: "en", quantity: 1 }] as const;
+
+    expect(newCopyProblem(entry, true, [...owned], [burn])).toBeNull();
+  });
+
+  it("refuses a printing the catalog doesn't know, naming it", () => {
+    expect(newCopyProblem(entry, false, [], [])).toContain("m11 146");
+  });
+
+  it("refuses while decks list more copies than are owned", () => {
+    expect(newCopyProblem(entry, true, [], [burn])).toContain("list 1 more");
   });
 });
