@@ -58,4 +58,5 @@ GitHub issues only — no Projects. The scope document is [docs/vision.md](docs/
 
 - **Milestones are release scope, nothing else**: one per numbered version (`v0.1.0`), holding the issues that release is blocked on. Its description states what the version promises; an issue belongs in it only if the release would break that promise without it.
 
-- **Exactly one type label**: `bug` (observed wrong behaviour), `foundation` (enabler work — DX, code quality, de-risking other work), or `enhancement` (new capability).
+- **Exactly one type label**: `bug` (observed wrong behaviour), `foundation` (enabler work — DX, code quality, de-risking other work), `enhancement` (new capability), or `question` (a decision to make, nothing to implement yet).
+- **Only `foundation` issues carry a scope label, exactly one**: `tooling`, `documentation`, `code-quality`, `testing`, or `security`.
