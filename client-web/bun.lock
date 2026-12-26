@@ -8,7 +8,7 @@
         "@solidjs/router": "^1.0.1",
         "@tanstack/solid-query": "^5.107.1",
         "@yornaath/batshit": "^0.14.0",
-        "skir-client": "^1.0.22",
+        "skir-client": "^1.0.35",
         "solid-js": "^1.9.19",
         "zod": "^4.6.7",
       },
@@ -574,7 +574,7 @@
 
     "shebang-regex": ["shebang-regex@3.0.0", "", {}, "sha512-7++dFhtcx3353uBaq8DDR4NuxBetBzC7ZQOhmTQInHEd6bSrXdiEyzCvG07Z44UYdLShWUyXt5M/yhz8ekcb1A=="],
 
-    "skir-client": ["skir-client@1.0.22", "", { "dependencies": { "@types/express": "^5.0.1" } }, "sha512-HoHdNYDhnupzEjxR6x/AY1PiPSbDXiSmz6TC7LrHRZJzNXdSFCd1P1k2iHK1Wo91Z+mLlztw91AT7t6BncEfCA=="],
+    "skir-client": ["skir-client@1.0.35", "", { "dependencies": { "@types/express": "^5.0.1" } }, "sha512-2G6D68AFzjLbrNMHdl2glwDnfx1IensA11BwF6pN375HMgZ2w5a0WOZWmFBCalgGtvJb5ogJsoQGyVs74Xi+/A=="],
 
     "solid-js": ["solid-js@1.9.19", "", { "dependencies": { "csstype": "^3.1.0", "seroval": "~1.6.11", "seroval-plugins": "~1.6.8" } }, "sha512-NIrV/6o1FtmrA9iuAAYvnQJZaHrGcaH3LKSVj4kCiZfwqjCtJNDgIgR9XcqYl6KR/Lb3oRx1HrlyswPWR8SRvw=="],
 
