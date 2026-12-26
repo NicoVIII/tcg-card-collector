@@ -4,6 +4,15 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # Dependabot regenerates the whole devcontainer-lock.json for any one
+    # feature, so ungrouped updates arrive as several identical pull requests.
+    groups:
+      devcontainers:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
 
   - package-ecosystem: "gitsubmodule"
     directory: "/"
