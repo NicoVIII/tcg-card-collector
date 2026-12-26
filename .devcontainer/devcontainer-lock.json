@@ -6,24 +6,24 @@
       "integrity": "sha256:0624284ecaead9dd4c6654616a7f939cfa4ebcbc60593700a74e35b1767befa5"
     },
     "ghcr.io/devcontainers/features/docker-in-docker:4": {
-      "version": "4.1.3",
-      "resolved": "ghcr.io/devcontainers/features/docker-in-docker@sha256:fae40f3c8be5a7c3b0db344c1d30341bc2c91ba38d1d5b14cd2ad72e6d65d084",
-      "integrity": "sha256:fae40f3c8be5a7c3b0db344c1d30341bc2c91ba38d1d5b14cd2ad72e6d65d084"
+      "version": "4.1.4",
+      "resolved": "ghcr.io/devcontainers/features/docker-in-docker@sha256:c3202a8024b7ccf5248b65c5574b5217149c77a1bec458e463ddb832a55362eb",
+      "integrity": "sha256:c3202a8024b7ccf5248b65c5574b5217149c77a1bec458e463ddb832a55362eb"
     },
     "ghcr.io/NicoVIII/devcontainer-features/gleam:0": {
-      "version": "0.2.0",
-      "resolved": "ghcr.io/nicoviii/devcontainer-features/gleam@sha256:229d3c96b4b9bd5ebd0d53f4212d9f8b43415f04f0d21d85b580793224f59dfe",
-      "integrity": "sha256:229d3c96b4b9bd5ebd0d53f4212d9f8b43415f04f0d21d85b580793224f59dfe"
+      "version": "0.2.1",
+      "resolved": "ghcr.io/nicoviii/devcontainer-features/gleam@sha256:ab3f26e6921dc6352e66e6731befa3baf2341e66ae179527266d6830854c6ddf",
+      "integrity": "sha256:ab3f26e6921dc6352e66e6731befa3baf2341e66ae179527266d6830854c6ddf"
     },
     "ghcr.io/NicoVIII/devcontainer-features/just:0": {
-      "version": "0.1.0",
-      "resolved": "ghcr.io/nicoviii/devcontainer-features/just@sha256:64ecc19b8a284a50fca91816bc7e93607c85064690ac365b00f54f3ebc5677a8",
-      "integrity": "sha256:64ecc19b8a284a50fca91816bc7e93607c85064690ac365b00f54f3ebc5677a8"
+      "version": "0.1.1",
+      "resolved": "ghcr.io/nicoviii/devcontainer-features/just@sha256:e1a0e1ceaf9a8e15bec70ccbd6d946f4388cd6963675bd9b9949a067854fe66c",
+      "integrity": "sha256:e1a0e1ceaf9a8e15bec70ccbd6d946f4388cd6963675bd9b9949a067854fe66c"
     },
     "ghcr.io/NicoVIII/devcontainer-features/lefthook:0": {
-      "version": "0.1.0",
-      "resolved": "ghcr.io/nicoviii/devcontainer-features/lefthook@sha256:59840e9efc444a89c8bf3c5bf43df05c36baef265213ef2c23692967937bdc55",
-      "integrity": "sha256:59840e9efc444a89c8bf3c5bf43df05c36baef265213ef2c23692967937bdc55"
+      "version": "0.1.1",
+      "resolved": "ghcr.io/nicoviii/devcontainer-features/lefthook@sha256:f020583431a7e3e15a2a5b409e0ec1cca1d564128a2034e9981382b0802bf05e",
+      "integrity": "sha256:f020583431a7e3e15a2a5b409e0ec1cca1d564128a2034e9981382b0802bf05e"
     }
   }
 }
