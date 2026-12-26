@@ -67,7 +67,7 @@ core. Build-vs-buy: write it when small/well-understood/core to the domain; take
 dependency when large, security-sensitive, or solved-correctly-once (crypto, parsers,
 date/time, serialization — never hand-rolled).
 
-**Code shape is an invariant too.** The root AGENTS.md "Code Shape" rules (top-down
+**Code shape is an invariant too.** `docs/standards/code-style.md` and the root AGENTS.md "Code Shape" rules (top-down
 order, small single-purpose functions, why-comments, repetition extracted) apply in review.
 The lint gates own the mechanical floor (glinter's `deep_nesting`/`function_complexity`,
 eslint's `complexity`/`max-depth`/`no-use-before-define`); flag what they cannot see: the same mapping written in both driver doors, positional tuples crossing a

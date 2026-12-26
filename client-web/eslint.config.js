@@ -14,7 +14,7 @@ export default [
     // Code-shape floor, mirroring the backend's glinter gate (server/gleam.toml).
     // Escape hatch: `// eslint-disable-next-line <rule> -- <reason>`.
     rules: {
-      // Top-down order (AGENTS.md "Code Shape"); the base rule misreads TS types.
+      // Top-down order (docs/standards/code-style.md); the base rule misreads TS types.
       "no-use-before-define": "off",
       "@typescript-eslint/no-use-before-define": [
         "error",
