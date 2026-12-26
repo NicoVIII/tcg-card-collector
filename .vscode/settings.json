@@ -21,9 +21,7 @@
       "source.organizeImports": "explicit",
     },
   },
-  "oxc.configPath": "./client-web/oxlint.config.ts",
   "oxc.path.oxfmt": "./client-web/node_modules/.bin/oxfmt",
   "oxc.path.oxlint": "./client-web/node_modules/.bin/oxlint",
-  "oxc.path.tsgolint": "./client-web/node_modules/.bin/tsgolint",
   "oxc.useExecPath": true
 }
