@@ -13,9 +13,10 @@ format:
 format-check:
   find src test -type f -name '*.gleam' ! -path '*/skirout/*' | xargs gleam format --check
 
+# build, not check: only build can fail on warnings
 [group('check')]
 type-check:
-  gleam check
+  gleam build --warnings-as-errors
 
 [group('check')]
 lint-check:

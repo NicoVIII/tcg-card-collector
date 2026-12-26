@@ -34,8 +34,8 @@ just skir-gen         # regenerate code from skir-src/
 
 ## Quality Gates
 
-- Backend: format, typecheck, unit tests, architecture lint
-- Frontend: format, lint, typecheck, tests
+- Backend: format, typecheck, unit tests, architecture lint (compiler and lint warnings fail)
+- Frontend: format, lint (warnings fail), typecheck, tests
 - Docs: domain story handler links resolve
 
 Run locally:

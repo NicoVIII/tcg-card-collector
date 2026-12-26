@@ -1,4 +1,4 @@
-import { For, Show, createMemo, createSignal } from "solid-js";
+import { For, Show, createMemo, createSignal, untrack } from "solid-js";
 import { A } from "@solidjs/router";
 import { ConfirmButton } from "../components/confirm_button";
 import { useCardQuery } from "../data/card_catalog/query";
@@ -75,7 +75,8 @@ function CreateDeckForm() {
 }
 
 function RenameDeckForm(props: { deck: ManagedLocation; onDone: () => void }) {
-  const [name, setName] = createSignal(props.deck.name);
+  // Seeded once: a refetch must not overwrite what is being typed.
+  const [name, setName] = createSignal(untrack(() => props.deck.name));
   const error = createMutationError();
   const mutation = useRenameManagedLocationMutation();
 
