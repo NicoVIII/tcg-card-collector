@@ -2,6 +2,7 @@
 
 [![Latest release](https://img.shields.io/github/v/release/NicoVIII/tcg-card-collector?style=flat-square)](https://github.com/NicoVIII/tcg-card-collector/releases/latest)
 [![Release date](https://img.shields.io/github/release-date/NicoVIII/tcg-card-collector?style=flat-square)](https://github.com/NicoVIII/tcg-card-collector/releases/latest)
+[![AI: X](https://img.shields.io/badge/AI-X-grey?style=flat-square)](https://github.com/NicoVIII/.github/blob/main/AI_POLICY.md#how-i-work)
 
 A self-hosted service for managing a Magic: The Gathering card collection and planning its physical organization. Card metadata is synced from Scryfall, the owned collection is entered by hand and can move between installs as an export file, and user-defined location rules turn the collection into grouped and sorted projections — a plan for sorting real cards into real storage.
 
