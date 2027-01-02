@@ -193,6 +193,9 @@ Core terms:
   would never merge anything, and any key after it in a DSL is equally powerless to distinguish the
   ties it leaves; `set_released_at` categorises by set code (see above), the same as `set_code`, so
   a set is always one contiguous run regardless of card-level date variance within it.
+  A `{set_family}` binder holding more than one set is cut by set before the rule's sort keys apply,
+  matching its order: every label starts with its set, and no section spans two sets, however small
+  one of them is (#211).
   `ProjectionLocation.sections` partitions its `cards` in cascade order, one section
   covering every card exactly once.
 - LocationRef: a location's identity, in one of two namespaces ([ADR

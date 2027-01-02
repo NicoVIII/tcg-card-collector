@@ -35,6 +35,9 @@ Each release section uses only the subheadings it needs:
   `type` sort key, because their subtype contains the word "land". They now count as the
   artifact or creature they are. Copies already marked placed in a land location show up in the
   re-sort worklist.
+- In a `{set_family}` location holding more than one set, such as a set and its tokens, section
+  headers on the placement page now start with the set (#211). Before, the same header could
+  appear once per set.
 
 ### Upgrading
 

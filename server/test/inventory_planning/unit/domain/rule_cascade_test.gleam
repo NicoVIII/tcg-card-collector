@@ -843,6 +843,120 @@ pub fn family_buckets_cross_sort_by_root_date_test() {
   assert names == ["Binder old", "Binder new"]
 }
 
+// `copies` of a card in Guilds of Ravnica ("grn") or its token set ("tgrn").
+fn guilds_card(
+  set_code: String,
+  collector_number: String,
+  name: String,
+  copies: Int,
+) -> PlannedCard {
+  card(
+    set_code,
+    collector_number,
+    name,
+    copies,
+    "2018-10-05",
+    "o-" <> set_code <> collector_number,
+    rarity.Common,
+    "R",
+  )
+}
+
+fn guilds_family() -> set_index.SetIndex {
+  build_index([
+    #("grn", "2018-10-05", None),
+    #("tgrn", "2018-10-05", Some("grn")),
+  ])
+}
+
+fn set_part(code: String) -> sort_section.SectionPart {
+  sort_section.SectionPart(sort_spec.BySetCode, code, code)
+}
+
+fn name_part(first: String, last: String) -> sort_section.SectionPart {
+  sort_section.SectionPart(sort_spec.ByName, first, last)
+}
+
+// #211: a family binder is sorted by set before the rule's own keys, so its
+// names restart in every set. Without the set in the label the same divider
+// appears once per set.
+pub fn family_sections_name_their_set_test() {
+  // Arrange
+  let cards = [
+    guilds_card("grn", "1", "Assassin", 20),
+    guilds_card("grn", "2", "Zealot", 20),
+    guilds_card("tgrn", "1", "Angel", 20),
+    guilds_card("tgrn", "2", "Zombie", 20),
+  ]
+
+  // Act
+  let buckets =
+    rule_cascade.project(
+      family_binder_cascade([sort_spec.ByName]),
+      cards,
+      guilds_family(),
+    )
+
+  // Assert
+  assert find_bucket(buckets, "Binder grn").sections
+    == [
+      sort_section.Section([set_part("grn"), name_part("A", "A")], 20),
+      sort_section.Section([set_part("grn"), name_part("Z", "Z")], 20),
+      sort_section.Section([set_part("tgrn"), name_part("A", "A")], 20),
+      sort_section.Section([set_part("tgrn"), name_part("Z", "Z")], 20),
+    ]
+}
+
+// Merging a small set into the next one would bring the restarted names back,
+// so it stays a section of its own however few copies it has.
+pub fn family_set_too_small_for_a_section_still_gets_its_own_test() {
+  // Arrange
+  let cards = [
+    guilds_card("grn", "1", "Assassin", 2),
+    guilds_card("grn", "2", "Zealot", 2),
+    guilds_card("tgrn", "1", "Angel", 3),
+  ]
+
+  // Act
+  let buckets =
+    rule_cascade.project(
+      family_binder_cascade([sort_spec.ByName]),
+      cards,
+      guilds_family(),
+    )
+
+  // Assert
+  assert find_bucket(buckets, "Binder grn").sections
+    == [
+      sort_section.Section([set_part("grn")], 4),
+      sort_section.Section([set_part("tgrn")], 3),
+    ]
+}
+
+// The set tells nothing apart while the binder holds only one.
+pub fn family_sections_leave_out_the_only_set_test() {
+  // Arrange
+  let cards = [
+    guilds_card("grn", "1", "Assassin", 20),
+    guilds_card("grn", "2", "Zealot", 20),
+  ]
+
+  // Act
+  let buckets =
+    rule_cascade.project(
+      family_binder_cascade([sort_spec.ByName]),
+      cards,
+      guilds_family(),
+    )
+
+  // Assert
+  assert find_bucket(buckets, "Binder grn").sections
+    == [
+      sort_section.Section([name_part("A", "A")], 20),
+      sort_section.Section([name_part("Z", "Z")], 20),
+    ]
+}
+
 // A set absent from the index is its own family, landing in its own bucket.
 pub fn family_unknown_set_is_own_bucket_test() {
   let cards = [

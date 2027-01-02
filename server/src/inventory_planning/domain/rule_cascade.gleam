@@ -484,6 +484,19 @@ fn within_bucket_comparator(
   }
 }
 
+// Cuts the bucket by the same order within_bucket_comparator gave it.
+fn bucket_sections(
+  rule: CascadeRule,
+  sorted_cards: List(Assignment),
+) -> List(Section) {
+  let rows = to_rows(sorted_cards)
+  case rule.target {
+    location_target.Template(_, location_target.SetFamilyAttribute, _) ->
+      sort_section.sections_within_sets(rule.sort_keys, rows)
+    _ -> sort_section.sections(rule.sort_keys, rows)
+  }
+}
+
 // A template rule fans out across the distinct location names it rendered;
 // buckets are ordered semantically (set/family release date / WUBRG / type rank
 // for templates, alphabetically for fixed targets), cards within a bucket by the
@@ -510,7 +523,7 @@ fn buckets_for_rule(
       rule_id: Some(rule.id),
       total_quantity: total_quantity(cards),
       cards:,
-      sections: sort_section.sections(rule.sort_keys, to_rows(cards)),
+      sections: bucket_sections(rule, cards),
       shortfall: [],
     )
   })

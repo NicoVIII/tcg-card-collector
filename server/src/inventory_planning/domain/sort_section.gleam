@@ -226,3 +226,24 @@ fn join_trailing(done_rev: List(Range), trailing: Range) -> List(Range) {
     ]
   }
 }
+
+// `sections` for rows sorted by set before `keys`, which a {set_family}
+// location is (ADR 0007). `keys` restart in every set there, so sets are never
+// merged, not even undersized ones, and each label starts with its set unless
+// the rows hold only one (#211).
+pub fn sections_within_sets(
+  keys: List(SortKey),
+  rows: List(#(PlannedCard, Int)),
+) -> List(Section) {
+  case runs(sort_spec.BySetCode, rows) {
+    [] | [_] -> sections(keys, rows)
+    sets ->
+      list.flat_map(sets, fn(run) {
+        section_for_range(
+          sort_spec.BySetCode,
+          keys,
+          Range(run.value, run.value, run.rows),
+        )
+      })
+  }
+}
