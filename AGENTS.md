@@ -2,6 +2,10 @@
 
 Self-hosted service for managing a Magic: The Gathering collection and planning its physical organization: Gleam backend (Erlang target), SolidJS/TypeScript frontend, connected by a Skir contract that generates code for both sides. Read [docs/vision.md](docs/vision.md) for goals and non-goals before judging whether a feature or design change is in scope.
 
+## Working Mode
+
+**This repository is autonomous until 1.0 is prepared** ([working mode](https://github.com/NicoVIII/standards/blob/main/working-mode.md)): all work in it counts as not supervised, so agents build and land it without waiting for the maintainer. 1.0 itself is owned and supervised. It is released only after the maintainer has gone through the modules, what each is for and what depends on what (#217).
+
 ## Standards
 
 The standards this repo is held to are a git submodule at `docs/standards/`. If the folder is empty, run `git submodule update --init`.
@@ -29,13 +33,6 @@ What this repo adds to `code-style.md`; each sub-tree's AGENTS.md adds its own s
 - **The third copy of a pattern extracts a shared function**; the first two may stay.
 - **Expected failures on the wire** ([ADR 0021](docs/decisions/0021-expected-failures-are-explicit.md)): an outcome the client branches on is a typed response variant; a user-input error the client should have prevented is a 400 with a message (`PresentedError` `BadRequest`).
 - **A new or tightened rule ships with its migration**, in the same change or in dedicated commits right after, one per rule or cohesive area. A migration too large for that gets an issue, and is not absorbed "when touched". Lint suppressions are for genuine exceptions with a reason, never for code that merely predates the rule.
-
-## Skeleton First
-
-Names and boundaries are reviewed before bodies exist, because they are cheap to fix in prose and expensive in a diff.
-
-- **A new module, or a change to public types or signatures across more than one module**: first present the skeleton — module paths, types, function signatures, one line of purpose each — and wait for approval before writing bodies. Changes confined to one function's body skip this.
-- **An approved or maintainer-written skeleton is fixed.** If a body turns out to need a different type, signature, or module split, stop and say why instead of changing it.
 
 ## Development
 
